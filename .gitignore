@@ -1,0 +1,24 @@
+# Dependencies
+**/node_modules/
+
+# Environment files (never commit real secrets)
+**/.env
+
+# Uploaded files
+**/uploads/*.pdf
+**/uploads/*.doc
+**/uploads/*.docx
+
+# Firebase service account (contains private key!)
+backend/services/auth/serviceAccountKey.json
+
+# Build output
+frontend/dist/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*

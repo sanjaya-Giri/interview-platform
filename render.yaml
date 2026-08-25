@@ -1,0 +1,178 @@
+services:
+  # ─────────────────────────────────────────────
+  # API Gateway
+  # ─────────────────────────────────────────────
+  - type: web
+    name: fresherai-gateway
+    runtime: node
+    rootDir: backend/gateway
+    buildCommand: npm install
+    startCommand: npm start
+    plan: free
+    envVars:
+      - key: PORT
+        value: 6000
+      - key: FRONTEND_URL
+        sync: false   # Set this after Vercel deploy
+      - key: AUTH_SERVICE_URL
+        fromService:
+          name: fresherai-auth
+          type: web
+          property: host
+          envVarPrefix: https://
+      - key: RESUME_SERVICE_URL
+        fromService:
+          name: fresherai-resume
+          type: web
+          property: host
+          envVarPrefix: https://
+      - key: INTERVIEW_SERVICE_URL
+        fromService:
+          name: fresherai-interview
+          type: web
+          property: host
+          envVarPrefix: https://
+      - key: ROADMAP_SERVICE_URL
+        fromService:
+          name: fresherai-roadmap
+          type: web
+          property: host
+          envVarPrefix: https://
+      - key: BILLING_SERVICE_URL
+        fromService:
+          name: fresherai-billing
+          type: web
+          property: host
+          envVarPrefix: https://
+      - key: REDIS_URL
+        fromService:
+          name: fresherai-redis
+          type: redis
+          property: connectionString
+
+  # ─────────────────────────────────────────────
+  # Auth Service
+  # ─────────────────────────────────────────────
+  - type: web
+    name: fresherai-auth
+    runtime: node
+    rootDir: backend/services/auth
+    buildCommand: npm install
+    startCommand: npm start
+    plan: free
+    envVars:
+      - key: PORT
+        value: 6001
+      - key: MONGODB_URL
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          name: fresherai-redis
+          type: redis
+          property: connectionString
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: FIREBASE_CLIENT_EMAIL
+        sync: false
+      - key: FIREBASE_PRIVATE_KEY
+        sync: false
+
+  # ─────────────────────────────────────────────
+  # Resume Service
+  # ─────────────────────────────────────────────
+  - type: web
+    name: fresherai-resume
+    runtime: node
+    rootDir: backend/services/resume
+    buildCommand: npm install
+    startCommand: npm start
+    plan: free
+    envVars:
+      - key: PORT
+        value: 6002
+      - key: MONGODB_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          name: fresherai-redis
+          type: redis
+          property: connectionString
+
+  # ─────────────────────────────────────────────
+  # Interview Service
+  # ─────────────────────────────────────────────
+  - type: web
+    name: fresherai-interview
+    runtime: node
+    rootDir: backend/services/interview
+    buildCommand: npm install
+    startCommand: npm start
+    plan: free
+    envVars:
+      - key: PORT
+        value: 6003
+      - key: MONGODB_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          name: fresherai-redis
+          type: redis
+          property: connectionString
+
+  # ─────────────────────────────────────────────
+  # Roadmap Service
+  # ─────────────────────────────────────────────
+  - type: web
+    name: fresherai-roadmap
+    runtime: node
+    rootDir: backend/services/roadmap
+    buildCommand: npm install
+    startCommand: npm start
+    plan: free
+    envVars:
+      - key: PORT
+        value: 6004
+      - key: MONGODB_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: YOUTUBE_API_KEY
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          name: fresherai-redis
+          type: redis
+          property: connectionString
+
+  # ─────────────────────────────────────────────
+  # Billing Service
+  # ─────────────────────────────────────────────
+  - type: web
+    name: fresherai-billing
+    runtime: node
+    rootDir: backend/services/billing
+    buildCommand: npm install
+    startCommand: npm start
+    plan: free
+    envVars:
+      - key: PORT
+        value: 6005
+      - key: MONGODB_URL
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+
+# ─────────────────────────────────────────────
+# Redis
+# ─────────────────────────────────────────────
+databases:
+  - name: fresherai-redis
+    type: redis
+    plan: free
+    ipAllowList: []
