@@ -35,6 +35,10 @@ app.get("/" , (req,res)=>{
     res.send("Hello from Gateway")
 })
 
+app.get("/version" , (req,res)=>{
+    res.json({ version: "v2-fetch-proxy", timestamp: Date.now() })
+})
+
 const AUTH_SERVICE_URL = (process.env.AUTH_SERVICE_URL || "https://fresherai-auth.onrender.com").replace(/\/$/, "")
 const RESUME_SERVICE_URL = (process.env.RESUME_SERVICE_URL || "https://fresherai-resume.onrender.com").replace(/\/$/, "")
 const INTERVIEW_SERVICE_URL = (process.env.INTERVIEW_SERVICE_URL || "https://fresherai-interview.onrender.com").replace(/\/$/, "")
