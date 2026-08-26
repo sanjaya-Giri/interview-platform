@@ -59,6 +59,7 @@ const proxyTo = (targetBaseUrl, attachUserId = false) => async (req, res) => {
         const options = {
             method: req.method,
             headers: headers,
+            signal: AbortSignal.timeout(60000),
         }
 
         if (req.method !== "GET" && req.method !== "HEAD" && req.body) {
