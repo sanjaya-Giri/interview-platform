@@ -2,7 +2,7 @@ import proxy from "express-http-proxy"
 
 
 
-export const proxyWithHeaders =(serviceUrl)=>{
+export const proxyWithHeaders =(serviceUrl, serviceName = "Service")=>{
     return proxy(
         serviceUrl,
         {
@@ -12,7 +12,14 @@ export const proxyWithHeaders =(serviceUrl)=>{
             }
             return proxyReqOpts
 
-          } 
+          },
+          proxyErrorHandler: (err, res, next) => {
+            console.error(`Proxy error to ${serviceName}:`, err.message)
+            return res.status(503).json({
+              success: false,
+              message: `${serviceName} is starting up or temporarily unavailable. Please try again in a few seconds.`
+            })
+          }
         }
 
     )

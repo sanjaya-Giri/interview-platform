@@ -38,11 +38,19 @@ app.get("/" , (req,res)=>{
 })
 
 
-app.use("/api/auth" , proxy(process.env.AUTH_SERVICE_URL))
-app.use("/api/resume" ,isAuth, proxyWithHeaders(process.env.RESUME_SERVICE_URL))
-app.use("/api/interview",isAuth ,proxyWithHeaders(process.env.INTERVIEW_SERVICE_URL))
-app.use("/api/roadmap",isAuth ,proxyWithHeaders(process.env.ROADMAP_SERVICE_URL))
-app.use("/api/billing",isAuth ,proxyWithHeaders(process.env.BILLING_SERVICE_URL))
+app.use("/api/auth" , proxy(process.env.AUTH_SERVICE_URL, {
+    proxyErrorHandler: (err, res, next) => {
+        console.error("Proxy error to Auth Service:", err.message)
+        return res.status(503).json({
+            success: false,
+            message: "Auth service is starting up or temporarily unavailable. Please try again in 30 seconds."
+        })
+    }
+}))
+app.use("/api/resume" ,isAuth, proxyWithHeaders(process.env.RESUME_SERVICE_URL, "Resume Service"))
+app.use("/api/interview",isAuth ,proxyWithHeaders(process.env.INTERVIEW_SERVICE_URL, "Interview Service"))
+app.use("/api/roadmap",isAuth ,proxyWithHeaders(process.env.ROADMAP_SERVICE_URL, "Roadmap Service"))
+app.use("/api/billing",isAuth ,proxyWithHeaders(process.env.BILLING_SERVICE_URL, "Billing Service"))
 app.get("/api/me",isAuth,getCurrentUser)
 
 

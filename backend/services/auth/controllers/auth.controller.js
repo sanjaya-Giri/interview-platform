@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import mongoose from "mongoose";
 
 import { getAuth } from "firebase-admin/auth";
 
@@ -14,6 +15,23 @@ export const login = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "Firebase token is required",
+      });
+    }
+
+    if (mongoose.connection.readyState !== 1) {
+      if (process.env.MONGODB_URL) {
+        try {
+          await mongoose.connect(process.env.MONGODB_URL);
+        } catch (dbErr) {
+          console.error("MongoDB reconnect attempt failed:", dbErr.message);
+        }
+      }
+    }
+
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(500).json({
+        success: false,
+        message: "Database error: MONGODB_URL environment variable is missing or failing to connect on Render.",
       });
     }
 
