@@ -2,11 +2,6 @@ import express from "express"
 import dotenv from "dotenv"
 import { connectDB } from "./configs/db.js"
 import billingRouter from "./routes/billing.route.js"
-import dns from "dns"
-dns.setServers([
-    "1.1.1.1",
-    "8.8.8.8"
-])
 dotenv.config()
 
 const app = express()

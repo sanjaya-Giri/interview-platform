@@ -59,8 +59,8 @@ export const login = async (req, res) => {
 
     return res.json({ success: true, user, token: sessionId });
   } catch (error) {
-    console.log(error);
-    return res.status(401).json({ message: error.message });
+    console.error("Login Error:", error);
+    return res.status(500).json({ success: false, message: error.message || "Login failed" });
   }
 };
 

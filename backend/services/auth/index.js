@@ -5,8 +5,6 @@ import { connectDb } from "./configs/db.js";
 
 import authRouter from "./routes/auth.route.js";
 
-import dns from "dns";
-dns.setServers(["1.1.1.1", "8.8.8.8"]);
 const app = express();
 
 app.use(express.json());

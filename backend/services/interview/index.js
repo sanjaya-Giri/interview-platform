@@ -3,11 +3,6 @@ import dotenv from "dotenv"
 import { connectDB } from "./config/db.js"
 import interviewRouter from "./routes/interview.route.js"
 dotenv.config()
-import dns from "dns"
-dns.setServers([
-    "1.1.1.1",
-    "8.8.8.8"
-])
 const app = express()
 
 app.use(express.json())

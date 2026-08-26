@@ -2,11 +2,6 @@ import express from "express"
 import dotenv from "dotenv"
 import { connectDB } from "./config/db.js"
 import resumeRouter from "./routes/resume.route.js"
-import dns from "dns"
-dns.setServers([
-    "1.1.1.1",
-    "8.8.8.8"
-])
 dotenv.config()
 
 const app = express()
