@@ -1,15 +1,14 @@
 import express from "express"
 import dotenv from "dotenv"
 dotenv.config()
-import proxy from "express-http-proxy"
 import cors from "cors"
 import morgan from "morgan"
 import cookieParser from "cookie-parser"
 import { getCurrentUser } from "./controllers/user.controller.js"
 import { isAuth } from "./middleware/isAuth.js"
-import { proxyWithHeaders } from "./utils/proxyWithHeaders.js"
 
 const app = express()
+app.use(express.json())
 
 const allowedOrigins = [
   process.env.FRONTEND_URL?.replace(/\/$/, ""),
@@ -36,31 +35,61 @@ app.get("/" , (req,res)=>{
     res.send("Hello from Gateway")
 })
 
-
 const AUTH_SERVICE_URL = (process.env.AUTH_SERVICE_URL || "https://fresherai-auth.onrender.com").replace(/\/$/, "")
 const RESUME_SERVICE_URL = (process.env.RESUME_SERVICE_URL || "https://fresherai-resume.onrender.com").replace(/\/$/, "")
 const INTERVIEW_SERVICE_URL = (process.env.INTERVIEW_SERVICE_URL || "https://fresherai-interview.onrender.com").replace(/\/$/, "")
 const ROADMAP_SERVICE_URL = (process.env.ROADMAP_SERVICE_URL || "https://fresherai-roadmap.onrender.com").replace(/\/$/, "")
 const BILLING_SERVICE_URL = (process.env.BILLING_SERVICE_URL || "https://fresherai-billing.onrender.com").replace(/\/$/, "")
 
-app.use("/api/auth" , proxy(AUTH_SERVICE_URL, {
-    proxyErrorHandler: (err, res, next) => {
-        console.error("Proxy error to Auth Service:", err.message)
-        return res.status(503).json({
+const proxyTo = (targetBaseUrl, attachUserId = false) => async (req, res) => {
+    try {
+        const path = req.originalUrl.replace(/^\/api\/(auth|resume|interview|roadmap|billing)/, "") || "/"
+        const targetUrl = targetBaseUrl + path
+        const headers = {}
+
+        if (req.headers["content-type"]) headers["content-type"] = req.headers["content-type"]
+        if (req.headers.authorization) headers.authorization = req.headers.authorization
+        if (req.headers.cookie) headers.cookie = req.headers.cookie
+        if (attachUserId && req.user) headers["x-user-id"] = req.user.userId
+
+        const options = {
+            method: req.method,
+            headers: headers,
+        }
+
+        if (req.method !== "GET" && req.method !== "HEAD" && req.body) {
+            options.body = JSON.stringify(req.body)
+        }
+
+        const response = await fetch(targetUrl, options)
+        const text = await response.text()
+
+        const setCookie = response.headers.get("set-cookie")
+        if (setCookie) {
+            res.setHeader("set-cookie", setCookie)
+        }
+
+        res.status(response.status)
+        try {
+            res.json(JSON.parse(text))
+        } catch {
+            res.send(text)
+        }
+    } catch (err) {
+        console.error("Proxy error to " + targetBaseUrl + ":", err.message)
+        res.status(503).json({
             success: false,
-            message: "Auth service is starting up or temporarily unavailable. Please try again in 30 seconds."
+            message: "Target service is starting up or temporarily unavailable. Please retry in a few seconds.",
         })
     }
-}))
-app.use("/api/resume" ,isAuth, proxyWithHeaders(RESUME_SERVICE_URL, "Resume Service"))
-app.use("/api/interview",isAuth ,proxyWithHeaders(INTERVIEW_SERVICE_URL, "Interview Service"))
-app.use("/api/roadmap",isAuth ,proxyWithHeaders(ROADMAP_SERVICE_URL, "Roadmap Service"))
-app.use("/api/billing",isAuth ,proxyWithHeaders(BILLING_SERVICE_URL, "Billing Service"))
-app.get("/api/me",isAuth,getCurrentUser)
+}
 
-
-
-
+app.use("/api/auth", proxyTo(AUTH_SERVICE_URL))
+app.use("/api/resume", isAuth, proxyTo(RESUME_SERVICE_URL, true))
+app.use("/api/interview", isAuth, proxyTo(INTERVIEW_SERVICE_URL, true))
+app.use("/api/roadmap", isAuth, proxyTo(ROADMAP_SERVICE_URL, true))
+app.use("/api/billing", isAuth, proxyTo(BILLING_SERVICE_URL, true))
+app.get("/api/me", isAuth, getCurrentUser)
 
 app.listen(PORT , ()=>{
     console.log(`Gateway Started on ${PORT}`)
