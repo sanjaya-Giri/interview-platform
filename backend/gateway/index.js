@@ -10,7 +10,6 @@ import { isAuth } from "./middleware/isAuth.js"
 import { proxyWithHeaders } from "./utils/proxyWithHeaders.js"
 
 const app = express()
-app.use(express.json())
 
 const allowedOrigins = [
   process.env.FRONTEND_URL?.replace(/\/$/, ""),
@@ -45,9 +44,6 @@ const ROADMAP_SERVICE_URL = (process.env.ROADMAP_SERVICE_URL || "https://fresher
 const BILLING_SERVICE_URL = (process.env.BILLING_SERVICE_URL || "https://fresherai-billing.onrender.com").replace(/\/$/, "")
 
 app.use("/api/auth" , proxy(AUTH_SERVICE_URL, {
-    proxyReqBodyDecorator: (bodyContent, srcReq) => {
-        return srcReq.body ? JSON.stringify(srcReq.body) : bodyContent
-    },
     proxyErrorHandler: (err, res, next) => {
         console.error("Proxy error to Auth Service:", err.message)
         return res.status(503).json({
