@@ -168,11 +168,10 @@ services:
       - key: RAZORPAY_KEY_SECRET
         sync: false
 
-# ─────────────────────────────────────────────
-# Redis
-# ─────────────────────────────────────────────
-databases:
-  - name: fresherai-redis
-    type: redis
+  # ─────────────────────────────────────────────
+  # Redis Database Service
+  # ─────────────────────────────────────────────
+  - type: redis
+    name: fresherai-redis
     plan: free
     ipAllowList: []
