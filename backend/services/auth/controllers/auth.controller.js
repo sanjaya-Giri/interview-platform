@@ -14,6 +14,13 @@ export const login = async (req, res) => {
 
     const { token } = req.body;
 
+    if (!token) {
+      return res.status(400).json({
+        success: false,
+        message: "Firebase token is required",
+      });
+    }
+
     const decoded = await getAuth(app).verifyIdToken(token);
 
     let user = await User.findOne({
