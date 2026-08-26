@@ -5,9 +5,9 @@ services:
   - type: web
     name: fresherai-gateway
     runtime: node
-    rootDir: backend/gateway
-    buildCommand: npm install
-    startCommand: npm start
+    rootDir: backend
+    buildCommand: npm install && cd gateway && npm install
+    startCommand: cd gateway && npm start
     plan: free
     envVars:
       - key: PORT
@@ -56,9 +56,9 @@ services:
   - type: web
     name: fresherai-auth
     runtime: node
-    rootDir: backend/services/auth
-    buildCommand: npm install
-    startCommand: npm start
+    rootDir: backend
+    buildCommand: npm install && cd services/auth && npm install
+    startCommand: cd services/auth && npm start
     plan: free
     envVars:
       - key: PORT
@@ -83,9 +83,9 @@ services:
   - type: web
     name: fresherai-resume
     runtime: node
-    rootDir: backend/services/resume
-    buildCommand: npm install
-    startCommand: npm start
+    rootDir: backend
+    buildCommand: npm install && cd services/resume && npm install
+    startCommand: cd services/resume && npm start
     plan: free
     envVars:
       - key: PORT
@@ -106,9 +106,9 @@ services:
   - type: web
     name: fresherai-interview
     runtime: node
-    rootDir: backend/services/interview
-    buildCommand: npm install
-    startCommand: npm start
+    rootDir: backend
+    buildCommand: npm install && cd services/interview && npm install
+    startCommand: cd services/interview && npm start
     plan: free
     envVars:
       - key: PORT
@@ -129,9 +129,9 @@ services:
   - type: web
     name: fresherai-roadmap
     runtime: node
-    rootDir: backend/services/roadmap
-    buildCommand: npm install
-    startCommand: npm start
+    rootDir: backend
+    buildCommand: npm install && cd services/roadmap && npm install
+    startCommand: cd services/roadmap && npm start
     plan: free
     envVars:
       - key: PORT
@@ -154,9 +154,9 @@ services:
   - type: web
     name: fresherai-billing
     runtime: node
-    rootDir: backend/services/billing
-    buildCommand: npm install
-    startCommand: npm start
+    rootDir: backend
+    buildCommand: npm install && cd services/billing && npm install
+    startCommand: cd services/billing && npm start
     plan: free
     envVars:
       - key: PORT
