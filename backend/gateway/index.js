@@ -38,7 +38,13 @@ app.get("/" , (req,res)=>{
 })
 
 
-app.use("/api/auth" , proxy(process.env.AUTH_SERVICE_URL, {
+const AUTH_SERVICE_URL = (process.env.AUTH_SERVICE_URL || "https://fresherai-auth.onrender.com").replace(/\/$/, "")
+const RESUME_SERVICE_URL = (process.env.RESUME_SERVICE_URL || "https://fresherai-resume.onrender.com").replace(/\/$/, "")
+const INTERVIEW_SERVICE_URL = (process.env.INTERVIEW_SERVICE_URL || "https://fresherai-interview.onrender.com").replace(/\/$/, "")
+const ROADMAP_SERVICE_URL = (process.env.ROADMAP_SERVICE_URL || "https://fresherai-roadmap.onrender.com").replace(/\/$/, "")
+const BILLING_SERVICE_URL = (process.env.BILLING_SERVICE_URL || "https://fresherai-billing.onrender.com").replace(/\/$/, "")
+
+app.use("/api/auth" , proxy(AUTH_SERVICE_URL, {
     proxyReqBodyDecorator: (bodyContent, srcReq) => {
         return srcReq.body ? JSON.stringify(srcReq.body) : bodyContent
     },
@@ -50,10 +56,10 @@ app.use("/api/auth" , proxy(process.env.AUTH_SERVICE_URL, {
         })
     }
 }))
-app.use("/api/resume" ,isAuth, proxyWithHeaders(process.env.RESUME_SERVICE_URL, "Resume Service"))
-app.use("/api/interview",isAuth ,proxyWithHeaders(process.env.INTERVIEW_SERVICE_URL, "Interview Service"))
-app.use("/api/roadmap",isAuth ,proxyWithHeaders(process.env.ROADMAP_SERVICE_URL, "Roadmap Service"))
-app.use("/api/billing",isAuth ,proxyWithHeaders(process.env.BILLING_SERVICE_URL, "Billing Service"))
+app.use("/api/resume" ,isAuth, proxyWithHeaders(RESUME_SERVICE_URL, "Resume Service"))
+app.use("/api/interview",isAuth ,proxyWithHeaders(INTERVIEW_SERVICE_URL, "Interview Service"))
+app.use("/api/roadmap",isAuth ,proxyWithHeaders(ROADMAP_SERVICE_URL, "Roadmap Service"))
+app.use("/api/billing",isAuth ,proxyWithHeaders(BILLING_SERVICE_URL, "Billing Service"))
 app.get("/api/me",isAuth,getCurrentUser)
 
 
