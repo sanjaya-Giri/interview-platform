@@ -1,14 +1,19 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { FiX } from "react-icons/fi";
 import { motion } from "motion/react"
 import { FcGoogle } from "react-icons/fc";
 import { signInWithPopup } from 'firebase/auth';
 import { auth, provider } from '../utils/firebase';
 import api from '../utils/axios';
+
 function LoginModel({ onClose ,setUser}) {
+    const [loading, setLoading] = useState(false);
+    const [errorMsg, setErrorMsg] = useState("");
 
     const handleGoogleAuth = async () => {
         try {
+            setLoading(true);
+            setErrorMsg("");
             const result = await signInWithPopup(auth , provider)
             const token = await result.user.getIdToken()
 
@@ -19,7 +24,11 @@ function LoginModel({ onClose ,setUser}) {
             setUser(response?.data?.user)
             onClose()
         } catch (error) {
-            console.log(error)
+            console.error("Auth error:", error);
+            const msg = error?.response?.data?.message || error?.message || "Login failed";
+            setErrorMsg(msg);
+        } finally {
+            setLoading(false);
         }
     }
 
@@ -50,9 +59,16 @@ function LoginModel({ onClose ,setUser}) {
                         Continue your AI interview journey
                     </p>
 
-                    <div className='mt-7'>
+                    {errorMsg && (
+                        <div className='mt-3 p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-xs text-center font-medium'>
+                            {errorMsg}
+                        </div>
+                    )}
+
+                    <div className='mt-5'>
                         <motion.button
                         onClick={handleGoogleAuth}
+                        disabled={loading}
                             whileHover={{ scale: 1.04 }}
                             whileTap={{ scale: 0.97 }}
                             className='w-full flex items-center justify-center gap-3 py-3 rounded-xl border border-white/15 bg-white/10 backdrop-blur-md hover:border-white/25 hover:bg-white/[0.14] shadow-inner transition-all'
