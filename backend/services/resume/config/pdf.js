@@ -1,10 +1,16 @@
-import fs from "fs"
-import pdfParse from "pdf-parse"
+import fs from "fs";
+import { PDFParse } from "pdf-parse";
 
 const extractText = async (filePath) => {
-    const buffer = fs.readFileSync(filePath)
-    const result = await pdfParse(buffer)
-    return result.text
-}
+  const buffer = fs.readFileSync(filePath);
+  const parser = new PDFParse({ data: buffer });
 
-export default extractText
+  try {
+    const result = await parser.getText();
+    return result.text;
+  } finally {
+    await parser.destroy();
+  }
+};
+
+export default extractText;
