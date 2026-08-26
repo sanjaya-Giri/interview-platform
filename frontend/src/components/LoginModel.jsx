@@ -13,7 +13,9 @@ function LoginModel({ onClose ,setUser}) {
             const token = await result.user.getIdToken()
 
             const response = await api.post("/api/auth/login" , {token})
-          
+            if (response?.data?.token) {
+                localStorage.setItem("token", response.data.token)
+            }
             setUser(response?.data?.user)
             onClose()
         } catch (error) {

@@ -50,15 +50,13 @@ function Dashboard({ user, setUser }) {
 
   const handleLogout = async () => {
     try {
-      const response = await api.get("/api/auth/logout")
-
-      if (response.data.success) {
-
-        setUser(null)
-        navigate("/")
-      }
+      await api.get("/api/auth/logout")
     } catch (error) {
       console.log(error)
+    } finally {
+      localStorage.removeItem("token")
+      setUser(null)
+      navigate("/")
     }
   }
 

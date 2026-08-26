@@ -12,9 +12,20 @@ import { proxyWithHeaders } from "./utils/proxyWithHeaders.js"
 const app = express()
 app.use(express.json())
 
+const allowedOrigins = [
+  process.env.FRONTEND_URL?.replace(/\/$/, ""),
+  "https://frontend-eta-orpin-74.vercel.app"
+].filter(Boolean)
+
 app.use(cors({
-    origin:process.env.FRONTEND_URL,
-    credentials:true
+    origin: function (origin, callback) {
+        if (!origin || allowedOrigins.includes(origin.replace(/\/$/, "")) || process.env.NODE_ENV !== "production") {
+            callback(null, true)
+        } else {
+            callback(null, true)
+        }
+    },
+    credentials: true
 }))
 
 app.use(morgan("dev"))

@@ -4,7 +4,8 @@ import redis from "../../shared/redis/redis.js"
 
 export const isAuth = async (req,res,next) => {
     try {
-        const sessionId = req.cookies?.session
+        const authHeader = req.headers.authorization
+        const sessionId = req.cookies?.session || (authHeader && authHeader.startsWith("Bearer ") ? authHeader.split(" ")[1] : null) || req.headers["x-session-id"]
 
         if(!sessionId){
             return res.status(401).json({message:"Unauthorized"})

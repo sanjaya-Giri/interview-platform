@@ -2,16 +2,12 @@ import crypto from "crypto";
 
 import { getAuth } from "firebase-admin/auth";
 
-
 import { app } from "../configs/firebase.js";
 import User from "../model/user.model.js";
-import  redis from "../../../shared/redis/redis.js";
-
+import redis from "../../../shared/redis/redis.js";
 
 export const login = async (req, res) => {
-
   try {
-
     const { token } = req.body;
 
     if (!token) {
@@ -28,58 +24,54 @@ export const login = async (req, res) => {
     });
 
     if (!user) {
-
       user = await User.create({
-
         firebaseUid: decoded.uid,
 
         email: decoded.email,
 
-        name: decoded.name
-
+        name: decoded.name,
       });
-
     }
 
-    const sessionId =crypto.randomUUID();
+    const sessionId = crypto.randomUUID();
 
-    await redis.set(`session:${sessionId}`, JSON.stringify({
-        userId:
-        user._id,
+    await redis.set(
+      `session:${sessionId}`,
+      JSON.stringify({
+        userId: user._id,
 
-        name:
-        user.name,
+        name: user.name,
 
-        email:
-        user.email,
+        email: user.email,
 
-        interviewCoin:
-        user.interviewCoin
-
-      }),"EX", 60 * 60 * 24 * 7);
-
-    res.cookie( "session", sessionId,{
-        httpOnly: true,
-        secure: true,
-        sameSite: "none",
-        maxAge:1000 * 60 * 60 * 24 * 7,
-      }
+        interviewCoin: user.interviewCoin,
+      }),
+      "EX",
+      60 * 60 * 24 * 7,
     );
 
-    return res.json({ success:true,user});
+    res.cookie("session", sessionId, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "none",
+      maxAge: 1000 * 60 * 60 * 24 * 7,
+    });
 
+    return res.json({ success: true, user, token: sessionId });
   } catch (error) {
-console.log(error)
-    return res.status(401).json({ message: error.message, });
-
+    console.log(error);
+    return res.status(401).json({ message: error.message });
   }
+};
 
+const getSessionIdFromReq = (req) => {
+  const authHeader = req.headers.authorization;
+  return req.cookies?.session || (authHeader && authHeader.startsWith("Bearer ") ? authHeader.split(" ")[1] : null) || req.headers["x-session-id"];
 };
 
 export const logout = async (req, res) => {
   try {
-
-    const sessionId = req.cookies?.session;
+    const sessionId = getSessionIdFromReq(req);
 
     if (sessionId) {
       await redis.del(`session:${sessionId}`);
@@ -95,28 +87,32 @@ export const logout = async (req, res) => {
       success: true,
       message: "Logged out successfully",
     });
-
   } catch (error) {
-
     return res.status(500).json({
       success: false,
       message: error.message,
     });
-
   }
 };
 export const useInterviewCoins = async (req, res) => {
   try {
-const sessionId = req.cookies?.session;
+    const sessionId = getSessionIdFromReq(req);
 
-  const session = await redis.get(`session:${sessionId}`)
+    const session = await redis.get(`session:${sessionId}`);
 
-  const sessionData = JSON.parse(session);
+    if (!session) {
+      return res.status(401).json({
+        success: false,
+        message: "Session expired or invalid",
+      });
+    }
+
+    const sessionData = JSON.parse(session);
 
     const { coins, action } = req.body;
 
     if (!coins) {
-      return res.status(400).json({ 
+      return res.status(400).json({
         success: false,
         message: "Coins are required",
       });
@@ -144,21 +140,20 @@ const sessionId = req.cookies?.session;
     user.interviewCoin -= coins;
 
     await user.save();
-    await redis.set(`session:${sessionId}`, JSON.stringify({
-        userId:
-        user._id,
+    await redis.set(
+      `session:${sessionId}`,
+      JSON.stringify({
+        userId: user._id,
 
-        name:
-        user.name,
+        name: user.name,
 
-        email:
-        user.email,
+        email: user.email,
 
-        interviewCoin:
-        user.interviewCoin
-
-      }),"EX", 60 * 60 * 24 * 7);
-
+        interviewCoin: user.interviewCoin,
+      }),
+      "EX",
+      60 * 60 * 24 * 7,
+    );
 
     return res.status(200).json({
       success: true,
@@ -166,25 +161,19 @@ const sessionId = req.cookies?.session;
       action,
       interviewCoin: user.interviewCoin,
     });
-
   } catch (error) {
-
     console.log(error);
 
     return res.status(500).json({
       success: false,
       message: error.message,
     });
-
   }
 };
 
-
-
-
 export const addCoins = async (req, res) => {
   try {
-    const sessionId = req.cookies?.session;
+    const sessionId = getSessionIdFromReq(req);
 
     const session = await redis.get(`session:${sessionId}`);
 
@@ -229,7 +218,7 @@ export const addCoins = async (req, res) => {
         interviewCoin: user.interviewCoin,
       }),
       "EX",
-      60 * 60 * 24 * 7
+      60 * 60 * 24 * 7,
     );
 
     return res.status(200).json({
