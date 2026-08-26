@@ -13,6 +13,9 @@ export const proxyWithHeaders =(serviceUrl, serviceName = "Service")=>{
             return proxyReqOpts
 
           },
+          proxyReqBodyDecorator: (bodyContent, srcReq) => {
+            return srcReq.body ? JSON.stringify(srcReq.body) : bodyContent
+          },
           proxyErrorHandler: (err, res, next) => {
             console.error(`Proxy error to ${serviceName}:`, err.message)
             return res.status(503).json({

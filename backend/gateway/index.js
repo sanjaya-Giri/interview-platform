@@ -39,6 +39,9 @@ app.get("/" , (req,res)=>{
 
 
 app.use("/api/auth" , proxy(process.env.AUTH_SERVICE_URL, {
+    proxyReqBodyDecorator: (bodyContent, srcReq) => {
+        return srcReq.body ? JSON.stringify(srcReq.body) : bodyContent
+    },
     proxyErrorHandler: (err, res, next) => {
         console.error("Proxy error to Auth Service:", err.message)
         return res.status(503).json({
