@@ -49,9 +49,7 @@ const proxyTo = (targetBaseUrl, attachUserId = false) => async (req, res) => {
     try {
         const path = req.originalUrl.replace(/^\/api\/(auth|resume|interview|roadmap|billing)/, "") || "/"
         const targetUrl = targetBaseUrl + path
-        const headers = {}
-
-        if (req.headers["content-type"]) headers["content-type"] = req.headers["content-type"]
+        const headers = { "content-type": "application/json" }
         if (req.headers.authorization) headers.authorization = req.headers.authorization
         if (req.headers.cookie) headers.cookie = req.headers.cookie
         if (attachUserId && req.user) headers["x-user-id"] = req.user.userId
@@ -59,6 +57,7 @@ const proxyTo = (targetBaseUrl, attachUserId = false) => async (req, res) => {
         const options = {
             method: req.method,
             headers: headers,
+            duplex: "half",
             signal: AbortSignal.timeout(60000),
         }
 
