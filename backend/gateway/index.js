@@ -93,7 +93,7 @@ const proxyTo = (targetBaseUrl, attachUserId = false) => async (req, res) => {
         console.error("Proxy error to " + targetBaseUrl + ":", err.message)
         res.status(503).json({
             success: false,
-            message: "Target service is starting up or temporarily unavailable. Please retry in a few seconds.",
+            message: "Proxy error to " + targetBaseUrl + ": " + err.message,
         })
     }
 }
