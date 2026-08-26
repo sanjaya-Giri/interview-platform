@@ -60,7 +60,7 @@ export const uploadResume = async (req, res) => {
   } catch (error) {
     console.log(error);
 
-    if (file) {
+    if (file && fs.existsSync(file.path)) {
       fs.unlinkSync(file.path);
     }
     return res.status(500).json({
