@@ -109,13 +109,22 @@ function Scorer({ user, setUser }) {
           coins: 10,
           action: "resume-scorer",
         });
+        if (!coinResponse?.success) {
+          throw new Error(
+            coinResponse?.message || "Unable to use interview coins",
+          );
+        }
         setUser((prev) => ({
           ...prev,
           interviewCoin: coinResponse?.interviewCoin,
         }));
       } catch (error) {
         setLoading(false);
-        alert("Failed to use coins.");
+        alert(
+          error?.response?.data?.message ||
+            error?.message ||
+            "Failed to use coins.",
+        );
         return;
       }
 
