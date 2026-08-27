@@ -104,40 +104,35 @@ function Scorer({ user, setUser }) {
     try {
       setLoading(true);
 
-      try {
-        const coinResponse = await useCoins({
-          coins: 10,
-          action: "resume-scorer",
-        });
-        if (!coinResponse?.success) {
-          throw new Error(
-            coinResponse?.message || "Unable to use interview coins",
-          );
-        }
-        setUser((prev) => ({
-          ...prev,
-          interviewCoin: coinResponse?.interviewCoin,
-        }));
-      } catch (error) {
-        setLoading(false);
-        alert(
-          error?.response?.data?.message ||
-            error?.message ||
-            "Failed to use coins.",
-        );
-        return;
-      }
-
       const formData = new FormData();
       formData.append("resume", file);
 
       const response = await api.post("/api/resume/upload", formData);
+      if (!response?.data?.success) {
+        throw new Error(response?.data?.message || "Resume upload failed");
+      }
 
       dispatch(setResume(response?.data?.data));
+
+      const coinResponse = await useCoins({
+        coins: 10,
+        action: "resume-scorer",
+      });
+      if (!coinResponse?.success) {
+        throw new Error(
+          coinResponse?.message || "Unable to use interview coins",
+        );
+      }
+      setUser((prev) => ({
+        ...prev,
+        interviewCoin: coinResponse.interviewCoin,
+      }));
       setLoading(false);
     } catch (error) {
       console.log(error);
-      alert("Upload failed");
+      alert(
+        error?.response?.data?.message || error?.message || "Upload failed",
+      );
       setLoading(false);
     }
   };

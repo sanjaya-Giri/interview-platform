@@ -29,8 +29,15 @@ export const uploadResume = async (req, res) => {
     const resumeText = await extractText(file.path);
 
     const aiResponse = await resumeAgent(resumeText);
+    const responseText =
+      typeof aiResponse === "string" ? aiResponse : aiResponse?.text;
+    const jsonText = responseText?.match(/\{[\s\S]*\}/)?.[0];
 
-    const resumeData = JSON.parse(aiResponse);
+    if (!jsonText) {
+      throw new Error("Resume analyzer returned an invalid response");
+    }
+
+    const resumeData = JSON.parse(jsonText);
 
     let resume = await Resume.findOne({ userId });
 
