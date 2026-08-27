@@ -65,7 +65,9 @@ const proxyTo =
         "multipart/form-data",
       );
       const headers = {};
-      if (!isMultipart) headers["content-type"] = "application/json";
+      headers["content-type"] = isMultipart
+        ? req.headers["content-type"]
+        : "application/json";
       if (req.headers.authorization)
         headers.authorization = req.headers.authorization;
       if (req.headers.cookie) headers.cookie = req.headers.cookie;
