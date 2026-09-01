@@ -37,18 +37,22 @@ export const login = async (req, res) => {
 
     const decoded = await getAuth(app).verifyIdToken(token);
 
+    const email = decoded.email || `${decoded.uid}@firebase.user`;
+    const name = decoded.name || email.split("@")[0] || "User";
+
     let user = await User.findOne({
-      firebaseUid: decoded.uid,
+      $or: [{ firebaseUid: decoded.uid }, { email }],
     });
 
     if (!user) {
       user = await User.create({
         firebaseUid: decoded.uid,
-
-        email: decoded.email,
-
-        name: decoded.name,
+        email,
+        name,
       });
+    } else if (!user.firebaseUid) {
+      user.firebaseUid = decoded.uid;
+      await user.save();
     }
 
     const sessionId = crypto.randomUUID();
@@ -57,11 +61,8 @@ export const login = async (req, res) => {
       `session:${sessionId}`,
       JSON.stringify({
         userId: user._id,
-
         name: user.name,
-
         email: user.email,
-
         interviewCoin: user.interviewCoin,
       }),
       "EX",
@@ -78,7 +79,10 @@ export const login = async (req, res) => {
     return res.json({ success: true, user, token: sessionId });
   } catch (error) {
     console.error("Login Error:", error);
-    return res.status(500).json({ success: false, message: error.message || "Login failed" });
+    return res.status(error.code === "auth/argument-error" || error.code === "auth/invalid-id-token" ? 401 : 500).json({
+      success: false,
+      message: error.message || "Login failed",
+    });
   }
 };
 

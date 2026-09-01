@@ -5,16 +5,17 @@ let redisClient = null
 
 if (process.env.REDIS_URL) {
   try {
-    redisClient = new Redis(process.env.REDIS_URL, {
-      maxRetriesPerRequest: 3,
+    const isTls = process.env.REDIS_URL.startsWith("rediss://")
+    const options = {
+      maxRetriesPerRequest: null,
       retryStrategy(times) {
-        if (times > 3) {
-          console.warn("Redis connection limit reached. Using in-memory store.")
-          return null
-        }
-        return Math.min(times * 200, 1000)
+        return Math.min(times * 200, 3000)
       },
-    })
+    }
+    if (isTls) {
+      options.tls = { rejectUnauthorized: false }
+    }
+    redisClient = new Redis(process.env.REDIS_URL, options)
 
     redisClient.on("connect", () => {
       console.log("Redis connected successfully")
@@ -32,7 +33,7 @@ if (process.env.REDIS_URL) {
 
 const redis = {
   async get(key) {
-    if (redisClient && redisClient.status === "ready") {
+    if (redisClient) {
       try {
         return await redisClient.get(key)
       } catch (err) {
@@ -49,7 +50,7 @@ const redis = {
   },
 
   async set(key, value, mode, durationSeconds) {
-    if (redisClient && redisClient.status === "ready") {
+    if (redisClient) {
       try {
         if (mode === "EX" && durationSeconds) {
           return await redisClient.set(key, value, "EX", durationSeconds)
@@ -65,7 +66,7 @@ const redis = {
   },
 
   async del(key) {
-    if (redisClient && redisClient.status === "ready") {
+    if (redisClient) {
       try {
         return await redisClient.del(key)
       } catch (err) {
@@ -73,7 +74,7 @@ const redis = {
       }
     }
     memoryStore.delete(key)
-    return 1;
+    return 1
   },
 }
 
