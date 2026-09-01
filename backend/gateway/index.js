@@ -54,16 +54,42 @@ app.get("/version", (req, res) => {
   res.json({ version: "v2-fetch-proxy", timestamp: Date.now() });
 });
 
-const AUTH_SERVICE_URL =
-  process.env.AUTH_SERVICE_URL || "https://fresherai-auth.onrender.com";
-const RESUME_SERVICE_URL =
-  process.env.RESUME_SERVICE_URL || "https://fresherai-resume.onrender.com";
-const INTERVIEW_SERVICE_URL =
-  process.env.INTERVIEW_SERVICE_URL || "https://fresherai-interview.onrender.com";
-const ROADMAP_SERVICE_URL =
-  process.env.ROADMAP_SERVICE_URL || "https://fresherai-roadmap.onrender.com";
-const BILLING_SERVICE_URL =
-  process.env.BILLING_SERVICE_URL || "https://fresherai-billing.onrender.com";
+const normalizeServiceUrl = (envVal, fallbackUrl) => {
+  let urlStr = (envVal || "").trim();
+  if (!urlStr) return fallbackUrl;
+
+  if (!/^https?:\/\//i.test(urlStr)) {
+    urlStr = "https://" + urlStr;
+  }
+
+  const hostPart = urlStr.replace(/^https?:\/\//i, "").split("/")[0].split(":")[0];
+  if (!hostPart.includes(".") && hostPart !== "localhost") {
+    urlStr = urlStr.replace(hostPart, hostPart + ".onrender.com");
+  }
+
+  return urlStr.replace(/\/+$/, "");
+};
+
+const AUTH_SERVICE_URL = normalizeServiceUrl(
+  process.env.AUTH_SERVICE_URL,
+  "https://fresherai-auth.onrender.com",
+);
+const RESUME_SERVICE_URL = normalizeServiceUrl(
+  process.env.RESUME_SERVICE_URL,
+  "https://fresherai-resume.onrender.com",
+);
+const INTERVIEW_SERVICE_URL = normalizeServiceUrl(
+  process.env.INTERVIEW_SERVICE_URL,
+  "https://fresherai-interview.onrender.com",
+);
+const ROADMAP_SERVICE_URL = normalizeServiceUrl(
+  process.env.ROADMAP_SERVICE_URL,
+  "https://fresherai-roadmap.onrender.com",
+);
+const BILLING_SERVICE_URL = normalizeServiceUrl(
+  process.env.BILLING_SERVICE_URL,
+  "https://fresherai-billing.onrender.com",
+);
 
 const proxyTo =
   (targetBaseUrl, attachUserId = false) =>
