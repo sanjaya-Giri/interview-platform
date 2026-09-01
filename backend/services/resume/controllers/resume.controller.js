@@ -26,7 +26,8 @@ export const uploadResume = async (req, res) => {
       });
     }
 
-    const resumeText = await extractText(file.path);
+    const resumeSource = file.buffer || file.path;
+    const resumeText = await extractText(resumeSource);
 
     const aiResponse = await resumeAgent(resumeText);
     const responseText =
@@ -57,7 +58,9 @@ export const uploadResume = async (req, res) => {
 
     await redis.set(`resume:${userId}`, JSON.stringify(resume));
 
-    fs.unlinkSync(file.path);
+    if (file.path && fs.existsSync(file.path)) {
+      fs.unlinkSync(file.path);
+    }
 
     return res.status(200).json({
       success: true,
@@ -67,7 +70,7 @@ export const uploadResume = async (req, res) => {
   } catch (error) {
     console.log(error);
 
-    if (file && fs.existsSync(file.path)) {
+    if (file && file.path && fs.existsSync(file.path)) {
       fs.unlinkSync(file.path);
     }
     return res.status(500).json({

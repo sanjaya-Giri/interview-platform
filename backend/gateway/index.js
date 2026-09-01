@@ -1,4 +1,5 @@
 import express from "express";
+import { Readable } from "stream";
 import dotenv from "dotenv";
 dotenv.config();
 import cors from "cors";
@@ -8,7 +9,15 @@ import { getCurrentUser } from "./controllers/user.controller.js";
 import { isAuth } from "./middleware/isAuth.js";
 
 const app = express();
-app.use(express.json());
+
+// Skip express.json() for multipart/form-data requests (file uploads)
+// so the raw body stream stays intact for proxying
+app.use((req, res, next) => {
+  if (req.headers["content-type"]?.startsWith("multipart/form-data")) {
+    return next();
+  }
+  express.json()(req, res, next);
+});
 
 const allowedOrigins = [
   process.env.FRONTEND_URL?.replace(/\/$/, ""),
@@ -72,16 +81,30 @@ const proxyTo =
         headers.authorization = req.headers.authorization;
       if (req.headers.cookie) headers.cookie = req.headers.cookie;
       if (attachUserId && req.user) headers["x-user-id"] = req.user.userId;
+      // Forward content-length for multipart so the downstream service
+      // knows the full size of the upload
+      if (isMultipart && req.headers["content-length"]) {
+        headers["content-length"] = req.headers["content-length"];
+      }
+
+      // Use a longer timeout for file uploads (AI analysis can take time)
+      const timeoutMs = isMultipart ? 120000 : 60000;
 
       const options = {
         method: req.method,
         headers: headers,
         duplex: "half",
-        signal: AbortSignal.timeout(60000),
+        signal: AbortSignal.timeout(timeoutMs),
       };
 
       if (req.method !== "GET" && req.method !== "HEAD") {
-        options.body = isMultipart ? req : JSON.stringify(req.body || {});
+        if (isMultipart) {
+          // Convert the Node.js IncomingMessage readable stream into a
+          // web ReadableStream that fetch() can consume properly
+          options.body = Readable.toWeb(req);
+        } else {
+          options.body = JSON.stringify(req.body || {});
+        }
       }
 
       const response = await fetch(targetUrl, options);
